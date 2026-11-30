@@ -1,7 +1,7 @@
 {
     "name": "@mapsindoors/react-native-maps-indoors-google-maps",
     "title": "React Native MapsIndoors Google maps",
-    "version": "2.11.0",
+    "version": "2.12.0",
     "description": "React Native MapsIndoors component with google",
     "react-native": "index.ts",
     "files": [
@@ -22,7 +22,8 @@
     ],
     "scripts": {
         "test": "jest",
-        "test:watch": "jest --watch"
+        "test:watch": "jest --watch",
+        "prepack": "if [ -n \"$(find src/core ios/core android/src/main/java/com/mapsindoorsrn/core -type l -print -quit)\" ]; then echo \"The shared cores are symlinks, which npm pack drops. Pack with tools/pack.sh from the repo root.\" >&2; exit 1; fi; for f in src/core/index.ts ios/core/MapsIndoorsModule.swift android/src/main/java/com/mapsindoorsrn/core/MapsIndoorsModule.java; do if [ ! -f $f ]; then echo \"$f is missing: the shared cores are absent or older than this package.\" >&2; exit 1; fi; done"
     },
     "repository": {
         "type": "git",

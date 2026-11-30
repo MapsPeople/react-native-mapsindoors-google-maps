@@ -22,7 +22,7 @@ Pod::Spec.new do |s|
 
   s.source_files = "ios/**/*.{h,c,cc,cpp,m,mm,swift}"
   # ios/core carries a SwiftPM manifest and unit tests for its React-free helpers (SPEX-2686). They
-  # are run with `swift test` in that repository and must not be compiled into the pod, nor must the
+  # are run with `swift test` in IosCore/ and must not be compiled into the pod, nor must the
   # build products `swift test` leaves in .build (they include a generated `@main` test runner).
   s.exclude_files = "ios/core/Package.swift", "ios/core/Tests/**/*", "ios/core/.build/**/*", "ios/spm-bridges/**/*"
   s.requires_arc = true
@@ -36,7 +36,7 @@ Pod::Spec.new do |s|
   # frameworks, and the app dies at launch with `Library not loaded: @rpath/MapsIndoorsCore...`
   # (SPEX-2429). Apps on React Native's SwiftPM mode (0.88+) use Package.swift instead, which must
   # name the same SDK version.
-  s.dependency "MapsIndoorsGoogleMaps", "4.24.1"
-  s.dependency "MapsIndoorsCodable", "4.24.1"
+  s.dependency "MapsIndoorsGoogleMaps", "4.25.0"
+  s.dependency "MapsIndoorsCodable", "4.25.0"
 end
 
