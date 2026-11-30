@@ -2,9 +2,83 @@
 
 ## Documentation
 
-Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/google-maps/2.11.0/index.html) to get an overview of what the MapsIndoors SDK offers.
+Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/google-maps/2.12.0/index.html) to get an overview of what the MapsIndoors SDK offers.
 
 ## Changelog
+
+### [2.12.0] - 2026-11-30
+
+#### Added
+
+- On iOS, the SDK's own text, such as on route markers and in VoiceOver announcements, is available
+  in Arabic
+
+#### Changed
+
+- Updated the MapsIndoors iOS SDK to 4.25.0
+- Updated the MapsIndoors Android SDK to 4.25.0
+- On iOS, when the route network cannot be downloaded and none is cached,
+  `MPDirectionsService.getRoute` rejects with the cause, such as no connection or a timeout, instead
+  of "Route network not found"
+- On Android, a custom floor selector set with `MapControl.setFloorSelector` should not call its
+  `OnFloorSelectionChangedListener` with a floor it receives through `setSelectedFloorByFloorIndex`.
+  When a `MapControl` call changes the floor, listeners added with
+  `MapControl.addOnFloorUpdateListener` are now called right away, and a second time if the selector
+  reports the floor back
+
+#### Fixed
+
+- On iOS, routes work offline after `MapsIndoors.cacheData`. The solution's route network was not
+  cached with the rest of its data, so offline routes failed with "Route network not found"
+- On iOS, routing picks up a route network that changed on the server after the next load,
+  synchronization or app launch. When the cached route network had been replaced, every route in the
+  venue failed
+- On iOS, offline routes join the route network on the nearest edge on the start's and destination's
+  floor, without a detour, an extra step or a wrong first instruction, and a turn across due south
+  is no longer reported as straight on
+- On iOS, offline routing avoids the way types added with `MPDirectionsService.addAvoidWayType`, as
+  online routing does
+- On iOS, Live Data started with `MapControl.enableLiveData` keeps updating after the connection
+  drops and after the app has been in the background for more than a minute, and each live update is
+  delivered once
+- On iOS, `MapsIndoors.load`, `synchronizeContent` and `cacheData` no longer hang when a file they
+  need is already being downloaded for another call, and reading locations while the SDK reloads or
+  updates them no longer crashes the app
+- On iOS, `MapsIndoors.load` called right after the app launches checks the API key. Until the
+  network status was known, any key was accepted
+- On iOS, `MPDisplayRule.reset()` on the display rule of a floor, building or venue no longer shows
+  it on the map
+- On iOS, when `MapControl.setFilter` is called again before the camera has moved for the previous
+  filter, only the latest filter moves the camera
+- On iOS, in a language the SDK has no translation for, its text shows in English instead of
+  internal keys, and in right-to-left languages the floor-change arrow on a route points at the
+  destination floor
+- On iOS, where point locations overlap, the same one is shown on top on every launch of the app
+- On Android, `MapsIndoors.synchronizeContent` rejects when part of the solution's data fails to
+  load. It never settled
+- On Android, `MapsIndoors.load` right after `MapsIndoors.destroy` no longer fails or stalls.
+  Calling `MapsIndoors.destroy` again shortly after a reload, or loading a solution with another API
+  key while event logging is on, no longer crashes the app
+- On Android, a failed load or synchronization no longer leaves every later request with a
+  100-second timeout
+- On Android, when `MapsIndoors.load` loads another solution while the map stays on screen, and a
+  floor is selected before the camera reaches the new venue, the new solution's floor plan is shown.
+  Its tiles were missing until the floor changed
+- On Android, listeners added with `MapControl.addOnFloorUpdateListener` are called when a
+  `MapControl` call such as `goTo` or `setFilter` changes the floor while the floor selector is
+  hidden, while no building is in focus, or with a custom floor selector set with
+  `MapControl.setFloorSelector` that does not report the change back
+- On Android, when a display rule's icon is changed and the new icon fails to load, for example
+  offline, the map keeps the previous icon instead of showing the location type's icon
+- On iOS, holes in rooms and floor plans are cut out of them. They were drawn filled and could be
+  tapped
+- On iOS, when the camera is fitted to a route, the route stays inside the padding from
+  `MapControl.setMapPadding` and sits in the middle of the space it leaves
+- On iOS, routes that combine indoor and outdoor travel use the route's travel mode, times and
+  language when the API key is limited to the legacy Distance Matrix API, and a request at Google's
+  size limit no longer leaves out a destination
+- On Android, routes that start or end outside a venue no longer fail with a Google API key that
+  does not have the Routes API enabled
 
 ### [2.11.0] - 2026-11-10
 

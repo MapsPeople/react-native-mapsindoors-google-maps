@@ -1,16 +1,19 @@
 /**
  * Unit tests for the shared TypeScript in src/core.
  *
- * The tests themselves live in the react-native-mapsindoors-core submodule, so both map packages
- * run the same suite. They cover only logic that needs no native bridge - coordinate ordering,
- * filter construction, geometry maths, BCP-47 language-tag handling, and the error mapping the
- * bridge wrappers do against the mock - and run in plain Node in seconds, with no simulator and no
- * API keys. Behavior that crosses the bridge is covered on-device by mapsindoors-sdk-react-native.
+ * The tests themselves live in the shared Core/ directory at the repo root (linked in as src/core),
+ * so both map packages run the same suite. They cover only logic that needs no native bridge -
+ * coordinate ordering, filter construction, geometry maths, BCP-47 language-tag handling, and the
+ * error mapping the bridge wrappers do against the mock - and run in plain Node in seconds, with no
+ * simulator and no API keys. Behavior that crosses the bridge is covered on-device by
+ * mapsindoors-sdk-react-native.
  */
 /** @type {import('ts-jest').JestConfigWithTsJest} */
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
+  // src/core is the shared core, copied in by tools/push-mirror.sh.
+  roots: ['<rootDir>', '<rootDir>/src/core'],
   testMatch: [
     '<rootDir>/src/core/__tests__/**/*.test.ts',
     '<rootDir>/__tests__/**/*.test.ts',
