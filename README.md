@@ -16,13 +16,15 @@ Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/refe
 
 #### Added
 
-- On iOS, set `MPMapConfig.expandedTapAreaEnabled` to control whether taps just outside a marker
-  select it. It defaults to `true`. Use `MapControl.setExpandedTapAreaEnabled` and
-  `getExpandedTapAreaEnabled` to change or read it after creating the map.
+- On iOS, the Google Maps provider stores `MPMapConfig.expandedTapAreaEnabled` (default `true`)
+  and uses Google Maps' marker hit-testing regardless of its value. Only Mapbox changes marker
+  selection when this setting changes. After creating the map, use `MapControl.setExpandedTapAreaEnabled`
+  and `MapControl.getExpandedTapAreaEnabled` to update or read the stored value.
 
 #### Fixed
 
-- On iOS, concurrent requests to cache the same dataset now reuse the dataset registered by the first request.
+- On iOS, if two callers try to register the same dataset, the second now reuses the dataset
+  registered by the first. A second `MapsIndoors.cacheData` call still rejects while the first sync is running.
 - In optimized iOS builds, the Objective-C bridge can link the Swift view manager.
 
 ### [2.12.0] - 2026-11-30
