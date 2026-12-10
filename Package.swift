@@ -2,10 +2,7 @@
 import Foundation
 import PackageDescription
 
-// Swift Package Manager support for React Native's SwiftPM autolinking (react-native >= 0.88,
-// `npx react-native spm`). CocoaPods apps use the podspec instead; the two ship side by side and
-// must name the same iOS SDK version (checked by __tests__/nativeSdkVersions.test.ts).
-let iosSdkVersion = "4.25.0"
+let iosSdkVersion = "4.26.1"
 
 let packageDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 

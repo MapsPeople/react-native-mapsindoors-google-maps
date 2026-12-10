@@ -53,18 +53,12 @@
    */
   const withManifest = (config) => {
     return withAndroidManifest(config, (modConf) => {
-      const app = modConf.modResults.manifest.application;
-  
-      if (app[0] && app[0]["meta-data"]) {
-        app[0]["meta-data"].push({
-          $: {
-            "android:name": "com.google.android.maps.v2.API_KEY",
-            "android:value": "@string/google_maps_key",
-          },
-        });
-      }
-  
-      modConf.modResults.manifest.application = app;
+      const application = AndroidConfig.Manifest.getMainApplicationOrThrow(modConf.modResults);
+      AndroidConfig.Manifest.addMetaDataItemToMainApplication(
+        application,
+        "com.google.android.maps.v2.API_KEY",
+        "@string/google_maps_key"
+      );
       return modConf;
     });
   };
@@ -83,7 +77,7 @@
         contents = mergeContents({
           tag: "mapsindoors-googlemaps-import",
           src: contents,
-          newSrc: "#if canImport(GoogleMaps)\nimport GoogleMaps\n#endif",
+          newSrc: "import GoogleMaps",
           anchor: /(@main|@UIApplicationMain)/,
           offset: 0,
           comment: "//",
@@ -92,7 +86,7 @@
         contents = mergeContents({
           tag: "mapsindoors-googlemaps-init",
           src: contents,
-          newSrc: `#if canImport(GoogleMaps)\nGMSServices.provideAPIKey("${apiKey}")\n#endif`,
+          newSrc: `GMSServices.provideAPIKey("${apiKey}")`,
           anchor:
             /\bsuper\.application\(\w+?, didFinishLaunchingWithOptions: \w+?\)/,
           offset: 0,

@@ -1,4 +1,4 @@
-import { EmitterSubscription, NativeEventEmitter, NativeModules } from 'react-native';
+import { EmitterSubscription, NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import {
     MPError, MPFilter, MPFilterBehavior, MPLocation, MPMapConfig,
     MPFloorSelectorInterface, MPSelectionBehavior, MPFloor,
@@ -607,6 +607,22 @@ export default class MapControl {
      */
     public async isUserPositionShown(): Promise<boolean> {
         return MapControlModule.isUserPositionShown();
+    }
+
+    /** Applies {@link MPMapConfig.expandedTapAreaEnabled} on iOS. Rejects on Android. */
+    public async setExpandedTapAreaEnabled(enabled: boolean): Promise<void> {
+        if (Platform.OS !== 'ios') {
+            throw new Error('expandedTapAreaEnabled is only available on iOS');
+        }
+        return MapControlModule.setExpandedTapAreaEnabled(enabled);
+    }
+
+    /** Reads the current iOS map control's tap-area setting. Rejects on Android. */
+    public async getExpandedTapAreaEnabled(): Promise<boolean> {
+        if (Platform.OS !== 'ios') {
+            throw new Error('expandedTapAreaEnabled is only available on iOS');
+        }
+        return MapControlModule.getExpandedTapAreaEnabled();
     }
 
     /**

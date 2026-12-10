@@ -1,3 +1,4 @@
+import { Platform } from "react-native";
 import { MPFloorSelectorInterface, MapControl } from "./index";
 
 /**
@@ -76,6 +77,9 @@ export default class MPMapConfig {
      * @type {?boolean}
      */
     public readonly showUserPosition?: boolean;
+
+    /** On iOS, allow taps to reach beyond a marker's icon. Defaults to true. Android ignores this option. */
+    public readonly expandedTapAreaEnabled?: boolean;
     /**
      * Enable fade-in effect on MapsIndoors tiles.
      * Changes will be reflected on the map upon changing floors.
@@ -149,6 +153,9 @@ export default class MPMapConfig {
         this.showFloorSelector = params.showFloorSelector;
         this.showInfoWindowOnClick = params.showInfoWindowOnClick;
         this.showUserPosition = params.showUserPosition;
+        if (Platform.OS === 'ios' && params.expandedTapAreaEnabled !== undefined) {
+            this.expandedTapAreaEnabled = params.expandedTapAreaEnabled;
+        }
         this.enableTileFadeIn = params.enableTileFadeIn;
         this.floorSelector = params.floorSelector;
         this.mapsIndoorsTransitionLevel = params.mapsIndoorsTransitionLevel;
@@ -234,6 +241,12 @@ export interface MPMapConfigParams {
      * @type {?boolean}
      */
     showUserPosition?: boolean,
+    /**
+     * iOS only. Defaults to true. On Mapbox, false disables extra tap reach and excludes
+     * distant label text beside an icon. Google Maps stores the value and
+     * keeps its tap behavior.
+     */
+    expandedTapAreaEnabled?: boolean,
     /**
      * Enable fade-in effect on MapsIndoors tiles.
      * Changes will be reflected on the map upon changing floors.
