@@ -11,6 +11,8 @@ export interface Spec extends TurboModule {
   setFilterWithLocations(locationIdsJSON: string, filterBehaviorJSON: string): Promise<boolean>;
   setHighlight(locationIdsJSON: string, highlightBehaviorJSON: string): Promise<boolean>;
   clearHighlight(): Promise<null>;
+  setExpandedTapAreaEnabled(enabled: boolean): Promise<null>;
+  getExpandedTapAreaEnabled(): Promise<boolean>;
   showUserPosition(show: boolean): Promise<null>;
   isUserPositionShown(): Promise<boolean>;
   goTo(entityJSON: string, entityType: string, maxZoom: number): Promise<null>;

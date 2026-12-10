@@ -2,9 +2,30 @@
 
 ## Documentation
 
-Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/google-maps/2.12.0/index.html) to get an overview of what the MapsIndoors SDK offers.
+Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/reference/react-native/google-maps/3.0.0/index.html) to get an overview of what the MapsIndoors SDK offers.
 
 ## Changelog
+
+### [3.0.0] - 2026-12-10
+
+#### Changed
+
+- **Breaking on iOS:** the MapsIndoors iOS SDK 4.26.1 is distributed through Swift Package Manager.
+  Apps using CocoaPods must migrate their iOS integration before upgrading. See [iOS](#ios) or [Expo](#expo).
+- Updated the MapsIndoors Android SDK to 4.26.0.
+
+#### Added
+
+- On iOS, the Google Maps provider stores `MPMapConfig.expandedTapAreaEnabled` (default `true`)
+  and uses Google Maps' marker hit-testing regardless of its value. Only Mapbox changes marker
+  selection when this setting changes. After creating the map, use `MapControl.setExpandedTapAreaEnabled`
+  and `MapControl.getExpandedTapAreaEnabled` to update or read the stored value.
+
+#### Fixed
+
+- On iOS, if two callers try to register the same dataset, the second now reuses the dataset
+  registered by the first. A second `MapsIndoors.cacheData` call still rejects while the first sync is running.
+- In optimized iOS builds, the Objective-C bridge can link the Swift view manager.
 
 ### [2.12.0] - 2026-11-30
 
@@ -286,40 +307,26 @@ Visit [our reference document site](https://app.mapsindoors.com/mapsindoors/refe
 
 ### iOS
 
-The MapsIndoors SDK requires iOS 16.0, so make sure that your podfile is configured for iOS 16.0.
-Add `use_frameworks!` to your Podfile target.
+The module uses React Native's experimental SwiftPM integration. With a bare React Native 0.88 app,
+run `npx react-native spm` from the app's `ios` folder. To convert an existing CocoaPods project,
+check that all its native dependencies support SwiftPM, then run `npx react-native spm add --deintegrate`
+from that folder. React Native autolinks the module's `Package.swift`, which pins MapsIndoors 4.26.1
+and brings in the Google Maps SDK. The module requires iOS 16.0 or the higher deployment target
+required by your React Native version.
 
-```pod
-platform :ios, '16.0'
+#### Providing the Google Maps API key
 
-target 'MyApp' do
-  use_frameworks!
-  ...
-end
+Enable Maps SDK for iOS for your Google API key. In `AppDelegate.swift`, add `import GoogleMaps`.
+Call the following at the start of `application(_:didFinishLaunchingWithOptions:)`, before React
+Native starts and creates the first map view:
+
+```swift
+GMSServices.provideAPIKey("YOUR_GOOGLE_MAPS_IOS_KEY")
 ```
-
-#### Swift Package Manager (experimental)
-
-React Native 0.88 can build an iOS app without CocoaPods: run `npx react-native spm` in the app's
-`ios` folder. This package ships a `Package.swift` for that mode; CocoaPods stays supported. It needs
-iOS 16 and no extra setup. Verified on a bare React Native 0.88 app, not on Expo or with
-`app.plugin.js`.
-
-#### Providing API key
-
-1. Navigate to `iOS/MyApp/AppDelegate.m`.
-2. Import `#import "GoogleMaps/GoogleMaps.h"` on the class.
-3. Add this code as the first line inside the application function: `[GMSServices provideAPIKey:@"YOUR GOOGLE MAPS API KEY HERE"];`
-
-#### Adding MapsIndoors script specific to Google Maps, to Podfile
-
-**Note from version 2.1.1 this is no longer necessary, and should be removed from the podfile if upgrading to 2.1.1**
-
-After this you should navigate into the iOS folder of your react native project and add this script to the applications Podfile: [MapsIndoors podfile Post install](https://github.com/MapsIndoors/MapsIndoorsIOS/wiki/Podfile-post_install-v4)
 
 ### Android
 
-#### Android Gooogle Maps Setup
+#### Android Google Maps Setup
 
 ​
 To get the underlying Google Map to function, you need to perform the following steps:
@@ -370,32 +377,15 @@ allprojects {
 
 ### Expo
 
-This library implements native modules and can't be used with ExpoGO, a development build is
-required [Development Builds](https://docs.expo.dev/develop/development-builds/introduction/).
-
-To build and run correctly, the native ios linkage is required to be set as dynamic
-(`useFrameworks: "dynamic"`). Project configuration can be done with the expo module
-expo-build-properties.
-
-This library includes an expo plugin to support native integration.
-To enable it, you need to add the configuration in your expo configuration.
+For iOS, use Expo SDK 58.1.2 with React Native 0.88.2 and enable Expo's SwiftPM experiment.
+Use a native app build because Expo Go does not include MapsIndoors. The config plugin supplies
+the Google Maps API keys for iOS and Android.
 
 ```json
-// app.json
-
 {
   "expo": {
-    // ... your configuration
+    "experiments": { "swiftPackageManager": true },
     "plugins": [
-      [
-        "expo-build-properties",
-        {
-          "ios": {
-            "deploymentTarget": "16.0",
-            "useFrameworks": "dynamic"
-          }
-        }
-      ],
       [
         "@mapsindoors/react-native-maps-indoors-google-maps/app.plugin.js",
         {
@@ -407,6 +397,10 @@ To enable it, you need to add the configuration in your expo configuration.
   }
 }
 ```
+
+On macOS, run `npx expo prebuild --platform ios` and build the generated project. Every native
+dependency in the iOS app must support SwiftPM. The native dependencies of `expo-dev-client`
+58.0.22 block SwiftPM prebuild in Expo 58.1.2. [Expo SDK 58 release notes](https://expo.dev/changelog/sdk-58#swift-package-manager-builds)
 
 ## Usage
 

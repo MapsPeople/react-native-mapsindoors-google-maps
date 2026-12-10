@@ -5,13 +5,14 @@ import MapsIndoorsCore
 import MapsIndoorsGoogleMaps
 import GoogleMaps
 
+// The separate Objective-C bridge target links this class by name.
 @objc(MapsIndoorsViewManager)
-class MapsIndoorsViewManager : RCTViewManager {
-    @objc override static func requiresMainQueueSetup() -> Bool {return true}
+public class MapsIndoorsViewManager: RCTViewManager {
+    @objc public override static func requiresMainQueueSetup() -> Bool {return true}
     
     var mapView: GMSMapView? = nil
 
-    override func view() -> UIView! {
+    public override func view() -> UIView! {
         let aalborgCam = GMSCameraPosition(latitude: 57.04, longitude: 9.9217, zoom: 11.25)
         mapView = GMSMapView(frame: .zero, camera: aalborgCam)
 

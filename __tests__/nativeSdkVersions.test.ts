@@ -6,13 +6,14 @@ const read = (file: string) => readFileSync(join(root, file), 'utf8');
 const podspec = readdirSync(root).find(file => file.endsWith('.podspec')) as string;
 
 describe('iOS SDK version', () => {
-  it('is the same in the podspec and Package.swift', () => {
-    const pods = [...read(podspec).matchAll(/s\.dependency "[^"]+", "([^"]+)"/g)].map(match => match[1]);
-    const swift = read('Package.swift').match(/let iosSdkVersion = "([^"]+)"/)?.[1];
-
-    expect(pods).toHaveLength(2);
-    expect(pods[1]).toBe(pods[0]);
-    expect(swift).toBe(pods[0]);
+  it('pins the native Swift packages and ships a discovery-only podspec', () => {
+    const manifest = read('Package.swift');
+    expect(manifest).toMatch(/let iosSdkVersion = "\d+\.\d+\.\d+"/);
+    for (const name of ['mapsindoors-googlemaps-ios', 'mapsindoors-codable-ios']) {
+      expect(manifest).toContain(`https://github.com/MapsPeople/${name}.git", exact: Version(stringLiteral: iosSdkVersion)`);
+    }
+    expect(read(podspec)).not.toMatch(/^\s*(?:s\.dependency|spm_dependency)\b/m);
+    expect(JSON.parse(read('package.json')).files).toContain(podspec);
   });
 
   it('ships Package.swift in the npm package', () => {
